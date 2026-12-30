@@ -1,0 +1,57 @@
+P01 cuatro semanas, un premio
+[OK] respuesta de la confirmacion                   esperado: 303                      real: 303
+[OK] semanas, premios, puntos                       esperado: '4, 1, 13'               real: '4, 1, 13'
+[OK] estado y version                               esperado: 'confirmada, 2'          real: 'confirmada, 2'
+P02 semana 3 pendiente
+[OK] respuesta                                      esperado: 303                      real: 303
+[OK] semanas, premios, puntos                       esperado: '3, 0, 6'                real: '3, 0, 6'
+P03 reseña en semana 9
+[OK] respuesta                                      esperado: 409                      real: 409
+[OK] reseñas y semana mayor sin cambios            esperado: '6, 5'                   real: '6, 5'
+P04 semana 4 aprobada y una en la 6
+[OK] respuesta                                      esperado: 303                      real: 303
+[OK] semanas, premios, puntos                       esperado: '6, 2, 22'               real: '6, 2, 22'
+P05 cuenta de otra sede
+[OK] detalle de Centro con supervisor de Sur        esperado: 403                      real: 403
+[OK] post directo de confirmacion                   esperado: 403                      real: 403
+[OK] movimientos sin cambios                        esperado: '0, 0, 0'                real: '0, 0, 0'
+[OK] csv de Auditoria Sur                           esperado: 200                      real: 200
+[OK] csv incluye S1                                 esperado: true                     real: true
+[OK] csv excluye L1 de Centro                       esperado: false                    real: false
+[OK] csv pidiendo la sede 1                         esperado: 403                      real: 403
+P06 fallo despues de la primera escritura
+[OK] respuesta con fallo                            esperado: 500                      real: 500
+[OK] movimientos revertidos                         esperado: '0, 0, 0'                real: '0, 0, 0'
+[OK] estado y version sin cambios                   esperado: 'en_revision, 1'         real: 'en_revision, 1'
+[OK] reintento con la misma clave                   esperado: 303                      real: 303
+[OK] movimientos tras reintento                     esperado: '1, 1, 1'                real: '1, 1, 1'
+P07 repetir la misma peticion
+[OK] peticion identica                              esperado: 303                      real: 303
+[OK] mismo comprobante                              esperado: '2, d34ad39a226eb968f6e45ebafc3d871a' real: '2, d34ad39a226eb968f6e45ebafc3d871a'
+[OK] misma clave con datos cambiados                esperado: 409                      real: 409
+[OK] movimientos                                    esperado: '1, 1, 1'                real: '1, 1, 1'
+P08 dos sesiones, claves distintas
+[OK] una pasa y la otra choca                       esperado: '303,409'                real: '303,409'
+[OK] estado y version                               esperado: 'confirmada, 2'          real: 'confirmada, 2'
+[OK] movimientos                                    esperado: '1, 1, 1'                real: '1, 1, 1'
+[OK] total en pantalla                              esperado: true                     real: true
+[OK] total en csv                                   esperado: true                     real: true
+E01 solicitud propia con rol supervisor
+[OK] el autor no puede confirmar                    esperado: 403                      real: 403
+[OK] movimientos                                    esperado: '0, 0, 0'                real: '0, 0, 0'
+E02 devolver, corregir y reenviar
+[OK] devolver sin motivo                            esperado: 409                      real: 409
+[OK] devolver con motivo                            esperado: 303                      real: 303
+[OK] autor corrige                                  esperado: 303                      real: 303
+[OK] autor reenvia                                  esperado: 303                      real: 303
+[OK] nueva version en revision                      esperado: 'en_revision, 2'         real: 'en_revision, 2'
+[OK] confirmar con la version antigua               esperado: 409                      real: 409
+[OK] confirmada en version 3                        esperado: 'confirmada, 3'          real: 'confirmada, 3'
+[OK] historial conservado                           esperado: '4'                      real: '4'
+E03 post sin token
+[OK] sin token csrf                                 esperado: 403                      real: 403
+Variacion: dos series de cinco semanas
+[OK] serie A (1,2,3,4,5)                            esperado: '5, 1, 15'               real: '5, 1, 15'
+[OK] serie B (1,2,4,5,7)                            esperado: '5, 0, 10'               real: '5, 0, 10'
+
+Todas las pruebas pasaron.

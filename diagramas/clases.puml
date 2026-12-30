@@ -1,0 +1,116 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF6E8
+  BorderColor #B4532A
+  ArrowColor #5A3020 }
+hide circle
+
+class Controlador {
+  +leer(ruta)
+  +escribir(accion)
+  -enviar()
+  -confirmar()
+  -verResultado()
+}
+class ServicioRacha {
+  +validarAlcance()
+  +resolverRama()
+  +enviar()
+  +devolver()
+  +confirmar()
+}
+class CalculadorPuntos {
+  +{static} calcular(entregas)
+}
+interface Repositorio {
+  +transaccion(operacion)
+  +bloquear(id)
+  +buscarClave(clave)
+  +guardar(resultado)
+}
+class RepositorioPDO {
+  -conexion: PDO
+  +listar(sede)
+  +comprobante(racha)
+  +resumen(sede, desde, hasta)
+}
+abstract class Reporte {
+  +filtrar(sede, desde, hasta)
+  +{abstract} renderizar(filas)
+}
+class ReporteHTML
+class ReporteCSV
+
+package "Modelo (tablas InnoDB)" {
+  class Cuenta {
+    id: int
+    rol: Rol
+    sedeId: int
+  }
+  class Socio {
+    id: int
+    codigo: string
+    sedeId: int
+  }
+  class Racha {
+    id: int
+    version: int
+    estado: Estado
+    sedeId: int
+    autorId: int
+  }
+  class Entrega {
+    id: int
+    codigo: string
+    semana: 1..8
+    estado: aprobada|pendiente
+  }
+  class Version {
+    version: int
+    accion: string
+    contenido: json
+    fecha: datetime
+  }
+  class Resultado {
+    rama: string
+    semanasValidas: int
+    premios: int
+    puntosTotal: int
+  }
+  class DetalleRacha {
+    origenId: int
+    semana: int
+    estado: string
+    puntos: int
+  }
+  class Confirmacion {
+    clave: string <<unique>>
+    huella: string
+    cuentaId: int
+    rachaId: int <<unique>>
+    resultadoId: int <<unique>>
+  }
+}
+
+Controlador ..> ServicioRacha
+Controlador ..> RepositorioPDO
+Controlador ..> Reporte
+ServicioRacha ..> Repositorio
+ServicioRacha ..> CalculadorPuntos
+Repositorio <|.. RepositorioPDO
+Reporte <|-- ReporteHTML
+Reporte <|-- ReporteCSV
+
+Socio "1" -- "0..1" Racha
+Cuenta "1" -- "0..*" Racha : autor
+Racha "1" -- "0..*" Entrega
+Racha "1" -- "0..*" Version
+Racha "1" -- "0..1" Resultado
+Racha "1" -- "0..1" Confirmacion
+Cuenta "1" -- "0..*" Confirmacion
+Confirmacion "1" -- "1" Resultado
+Resultado "1" -- "1..*" DetalleRacha
+Entrega "1" -- "0..*" DetalleRacha
+@enduml

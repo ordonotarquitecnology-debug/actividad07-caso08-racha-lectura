@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #FFF6E8
+  BorderColor #B4532A }
+skinparam actorBorderColor #5A3020
+skinparam ArrowColor #5A3020
+
+actor Operador
+actor Supervisor
+actor "Auditoría" as Auditoria
+
+rectangle "Sistema de gestión / Racha" {
+  usecase "CU01\nVer expediente" as CU01
+  usecase "CU02\nEnviar solicitud" as CU02
+  usecase "CU03\nCalcular puntos" as CU03
+  usecase "CU04\nDevolver solicitud" as CU04
+  usecase "CU05\nConsultar resumen" as CU05
+  usecase "CU06\nVerificar permisos\n(rol, sede, autor, estado)" as CU06
+  usecase "CU07\nExportar CSV" as CU07
+}
+
+Operador -- CU01
+Operador -- CU02
+Supervisor -- CU01
+Supervisor -- CU03
+Supervisor -- CU04
+Auditoria -- CU05
+
+CU02 ..> CU06 : <<include>>
+CU03 ..> CU06 : <<include>>
+CU04 ..> CU06 : <<include>>
+CU07 ..> CU05 : <<extend>>
+
+note bottom of CU03
+  Rama A: sin premio
+  Rama B: con premio
+end note
+@enduml

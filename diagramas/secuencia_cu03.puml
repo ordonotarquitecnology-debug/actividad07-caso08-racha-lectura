@@ -1,0 +1,62 @@
+@startuml
+skinparam shadowing false
+skinparam sequence {
+  ParticipantBackgroundColor #FFF6E8
+  ParticipantBorderColor #B4532A
+  ArrowColor #5A3020
+  LifeLineBorderColor #B4532A }
+title CU03 / Calcular puntos - Racha
+
+participant Navegador as N
+participant Controlador as C
+participant "ServicioRacha" as S
+participant "RepositorioPDO" as R
+database MySQL as DB
+
+N -> C : POST accion=confirmar\n(token, id, version, clave, datos, observacion)
+C -> C : validar token CSRF y sesión
+C -> S : confirmar(cuenta, id, version, clave, datos, observacion)
+S -> R : buscar(id)
+R -> DB : SELECT sede y autor
+DB --> S : ámbito actual
+break rol, sede o autor sin permiso
+  S --> N : 403 / sin cambios
+end
+S -> R : transaccion()
+R -> DB : BEGIN
+R -> DB : SELECT racha ... FOR UPDATE
+R -> DB : SELECT cuenta ... LOCK IN SHARE MODE
+S -> S : validarAlcance() otra vez
+S -> R : buscarClave(clave)
+break misma clave, cuenta, racha y huella
+  R -> DB : COMMIT (sin escrituras)
+  S --> N : 303 / comprobante original
+end
+break clave con otro contenido, versión o estado antiguo
+  R -> DB : ROLLBACK
+  S --> N : 409 / conflicto
+end
+S -> R : entregas(id)
+R -> DB : SELECT entregas ... FOR UPDATE
+break reseñas cambiadas o regla de rechazo
+  R -> DB : ROLLBACK
+  S --> N : 409 / conflicto
+end
+alt ninguna racha de tres semanas
+  S -> S : resolverRama() = sin_premio
+else al menos un bloque completo
+  S -> S : resolverRama() = con_premio
+end
+S -> R : guardar(resultado)
+R -> DB : resultados + detalle_racha + confirmaciones
+S -> R : cambiarEstado(confirmada, version + 1)
+S -> R : registrarVersion()
+R -> DB : UPDATE rachas + INSERT versiones
+alt falla de escritura
+  R -> DB : ROLLBACK
+  C --> N : 500 / sin cambios
+else éxito
+  R -> DB : COMMIT
+  C --> N : 303 / consultar resultado
+end
+@enduml
